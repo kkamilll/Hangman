@@ -1,26 +1,26 @@
-# ⚡ Hangman – Cyber-Obsidian Edition
+# ⚡ Hangman
 
-A sleek, minimalist Hangman game featuring a Cyber-Obsidian & Neon aesthetic, procedural Web Audio sound synthesis, smart hints, and a 100% responsive cross-device layout.
+A clean, modern Hangman web game with sound effects, smart hints, and a fully responsive dark neon design.
 
 ---
 
 ## 🎮 How to Play
 
-1. Open `index.html` in any web browser.
-2. Enter a secret word or phrase.
-3. Guess letters using the on-screen tactile keyboard or your physical keyboard.
-4. You have **9 attempts** to crack the word!
+1. Open `index.html` in your browser.
+2. Enter any secret word or phrase.
+3. Guess letters using the on-screen keypad or your keyboard.
+4. You have **9 attempts** to guess the word!
 
 ---
 
 ## ✨ Features
 
-- ⚡ **Cyber-Obsidian & Neon Aesthetics** – High-contrast dark obsidian design with glowing neon cyan, emerald, and crimson accents.
-- 📱 **Fully Responsive Layout** – Seamless experience across mobile, tablet, desktop, ultra-narrow screens, and a dedicated 2-column landscape mode.
-- 🔊 **Procedural Web Audio** – Real-time synthesized sound effects without external audio files.
-- 💡 **Smart Hint System** – Reveal a random missing letter when you're stuck.
-- 🎊 **Dynamic Confetti Engine** – High-performance canvas particle celebration on victory.
-- 🚀 **Zero Dependencies** – Built entirely with pure Vanilla HTML5, CSS3, and JavaScript.
+- ⚡ **Dark Neon Theme** – Clean, modern minimalist design.
+- 📱 **Fully Responsive** – Works on mobile, tablet, and desktop.
+- 🔊 **Sound Effects** – Real-time Web Audio API sound synthesis.
+- 💡 **Hints** – Reveal a random letter when you need help.
+- 🎊 **Confetti** – Victory particle animation.
+- 🚀 **Zero Dependencies** – Pure HTML5, CSS3, and JavaScript.
 
 ---
 
@@ -28,9 +28,10 @@ A sleek, minimalist Hangman game featuring a Cyber-Obsidian & Neon aesthetic, pr
 
 ```
 hangman/
-├── index.html    # Game structure & neon SVG graphics
-├── style.css     # Responsive Cyber-Obsidian styles & animations
-├── script.js     # Game logic, audio synthesis & particles
-└── README.md     # Documentation
+├── index.html    # Game structure & graphics
+├── style.css     # Responsive styles
+├── script.js     # Game logic & audio
+└── README.md     # Project overview
 ```
+
 
