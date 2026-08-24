@@ -1,82 +1,36 @@
-# ⚡ WISIELEC – Neonowa Gra w Wisielca
+# ⚡ Hangman – Cyber-Obsidian Edition
 
-> Klasyczna gra w wisielca z nowoczesnym, neonowym interfejsem. Zbudowana w czystym HTML, CSS i JavaScript – bez żadnych frameworków ani zależności.
-
----
-
-## 🎮 Demo
-
-Otwórz plik `wisielec.html` w przeglądarce i graj!
+A sleek, minimalist Hangman game featuring a Cyber-Obsidian & Neon aesthetic, procedural Web Audio sound synthesis, smart hints, and a 100% responsive cross-device layout.
 
 ---
 
-## ✨ Funkcje
+## 🎮 How to Play
 
-- 🎲 **Losowe słowa** – 6 kategorii tematycznych (Kraje, Zwierzęta, Sport, Jedzenie, Technologia, Film)
-- ✏️ **Własne hasło** – możliwość wpisania własnego słowa do odgadnięcia
-- ⌨️ **Obsługa fizycznej klawiatury** – graj bez klikania myszą
-- 📊 **Licznik błędów** z kolorowym paskiem postępu
-- 🏷️ **Kategoria** widoczna podczas gry jako podpowiedź
-- 💀 **Animowany wisielec** SVG z efektami neonowymi
-- 🌙 **Ciemny motyw** z glassmorphism i animowanym tłem
-- 📱 **Responsywny design** – działa na telefonach i tabletach
+1. Open `index.html` in any web browser.
+2. Enter a secret word or phrase.
+3. Guess letters using the on-screen tactile keyboard or your physical keyboard.
+4. You have **9 attempts** to crack the word!
 
 ---
 
-## 🗂️ Struktura projektu
+## ✨ Features
+
+- ⚡ **Cyber-Obsidian & Neon Aesthetics** – High-contrast dark obsidian design with glowing neon cyan, emerald, and crimson accents.
+- 📱 **Fully Responsive Layout** – Seamless experience across mobile, tablet, desktop, ultra-narrow screens, and a dedicated 2-column landscape mode.
+- 🔊 **Procedural Web Audio** – Real-time synthesized sound effects without external audio files.
+- 💡 **Smart Hint System** – Reveal a random missing letter when you're stuck.
+- 🎊 **Dynamic Confetti Engine** – High-performance canvas particle celebration on victory.
+- 🚀 **Zero Dependencies** – Built entirely with pure Vanilla HTML5, CSS3, and JavaScript.
+
+---
+
+## 🗂️ Project Structure
 
 ```
-WISIELEC/
-├── wisielec.html   # Struktura strony (HTML)
-├── style.css       # Style i animacje (CSS)
-├── wisielec.js     # Logika gry (JavaScript)
-└── README.md       # Ten plik
+hangman/
+├── index.html    # Game structure & neon SVG graphics
+├── style.css     # Responsive Cyber-Obsidian styles & animations
+├── script.js     # Game logic, audio synthesis & particles
+└── README.md     # Documentation
 ```
 
----
-
-## 🚀 Uruchomienie
-
-Projekt nie wymaga żadnych narzędzi ani instalacji.
-
-1. Pobierz lub sklonuj repozytorium
-2. Otwórz plik `wisielec.html` w dowolnej nowoczesnej przeglądarce (Chrome, Firefox, Edge)
-3. Graj!
-
----
-
-## 🕹️ Jak grać?
-
-1. W oknie startowym wybierz tryb:
-   - **Własne hasło** – wpisz słowo, które ma odgadnąć drugi gracz
-   - **Losowe słowo** – wybierz kategorię i graj sam
-2. Klikaj litery na klawiaturze lub używaj **fizycznych klawiszy**
-3. Masz **9 prób** – każdy błąd dorysowuje część wisielca
-4. Odgadnij słowo zanim wisielec zostanie ukończony!
-
----
-
-## 🛠️ Technologie
-
-| Technologia | Zastosowanie |
-|-------------|-------------|
-| HTML5       | Struktura, SVG wisielca, accessibility (ARIA) |
-| CSS3        | Glassmorphism, animacje, responsywność |
-| JavaScript (ES6+) | Logika gry, obsługa zdarzeń, bank słów |
-| Google Fonts | Orbitron (tytuły), Inter (tekst) |
-
----
-
-## 📸 Zrzut ekranu
-
-*Modal startowy z wyborem kategorii → Plansza gry z neonowym wisielcem → Ekran zwycięstwa/przegranej*
-
----
-
-## 📄 Licencja
-
-MIT – możesz swobodnie używać, modyfikować i dystrybuować ten projekt.
-
----
-
-*Stworzone z ❤️ w czystym HTML/CSS/JS*

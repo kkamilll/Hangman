@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Hangman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Confetti Canvas on Victory -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Cyber Ambient Grid & Glows -->
+    <div class="cyber-grid"></div>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <!-- Modal: Custom Word Input -->
+    <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="app-icon">⚡</div>
+          <h1 id="modal-title">HANGMAN</h1>
+        </div>
+
+        <div class="input-section">
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="haslo-input"
+              placeholder="Enter secret word..."
+              maxlength="32"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Secret word to guess"
+              autofocus
+            />
+            <span class="char-counter" id="char-counter">0/32</span>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-start" onclick="startGame()">
+          <span>PLAY</span>
+          <svg class="btn-arrow" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Game Board -->
+    <main id="game" class="game hidden">
+      <div class="game-container">
+        <!-- Top Controls Bar -->
+        <header class="game-header">
+          <div class="brand">
+            <span class="brand-badge">⚡</span>
+            <span class="brand-title">HANGMAN</span>
+          </div>
+
+          <div class="actions">
+            <!-- Audio Toggle -->
+            <button
+              id="btn-sound"
+              class="pill-btn"
+              onclick="toggleSound()"
+              aria-label="Sound"
+              title="Sound"
+            >
+              <span id="sound-icon">🔊</span>
+            </button>
+
+            <!-- Hint Button -->
+            <button
+              id="btn-hint"
+              class="pill-btn hint-pill"
+              onclick="useHint()"
+              aria-label="Hint"
+              title="Hint"
+            >
+              <span>💡</span>
+              <span class="hint-count">1</span>
+            </button>
+
+            <!-- Mistake Indicator -->
+            <div class="mistake-pill" id="stat-bledow" title="Mistakes">
+              <span class="mistake-icon">💀</span>
+              <span class="mistake-current" id="licznik-bledow">0</span>
+              <span class="mistake-max">/9</span>
+            </div>
+
+            <!-- New Word / Reset Button -->
+            <button
+              class="pill-btn menu-btn"
+              id="btn-reset"
+              onclick="resetGame()"
+              aria-label="New Word"
+              title="New Word"
+            >
+              <span>✕</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Content Area with Split Panes -->
+        <div class="game-content-layout">
+          <!-- Visual / Status Area -->
+          <div class="game-visual-pane">
+            <div id="hint-status" class="hint-toast"></div>
+
+            <!-- Gallows Illustration Area -->
+            <div id="szubienica-box" class="illustration-box">
+              <svg
+                id="hangman-svg"
+                viewBox="0 0 240 220"
+                role="img"
+                aria-label="Hangman illustration"
+                preserveAspectRatio="xMidYMid meet"
+              >
+                <defs>
+                  <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Scaffold (Laser Cyan Grid style) -->
+                <g class="scaffold">
+                  <line x1="30" y1="205" x2="110" y2="205" />
+                  <line x1="60" y1="205" x2="60" y2="25" />
+                  <line x1="60" y1="25" x2="160" y2="25" />
+                  <line x1="60" y1="65" x2="95" y2="25" />
+                  <line x1="160" y1="25" x2="160" y2="55" class="rope" />
+                </g>
+
+                <!-- Figure Parts (0-8) (Neon Crimson) -->
+                <!-- 0: Head -->
+                <circle id="p0" cx="160" cy="76" r="18" class="figure-part" filter="url(#neonGlow)" />
+                <!-- 1: Torso -->
+                <line id="p1" x1="160" y1="94" x2="160" y2="145" class="figure-part" filter="url(#neonGlow)" />
+                <!-- 2: Left Arm -->
+                <line id="p2" x1="160" y1="106" x2="134" y2="130" class="figure-part" filter="url(#neonGlow)" />
+                <!-- 3: Right Arm -->
+                <line id="p3" x1="160" y1="106" x2="186" y2="130" class="figure-part" filter="url(#neonGlow)" />
+                <!-- 4: Left Leg -->
+                <line id="p4" x1="160" y1="145" x2="136" y2="182" class="figure-part" filter="url(#neonGlow)" />
+                <!-- 5: Right Leg -->
+                <line id="p5" x1="160" y1="145" x2="184" y2="182" class="figure-part" filter="url(#neonGlow)" />
+                <!-- 6: Left Eye -->
+                <g id="p6" class="figure-part eye">
+                  <line x1="152" y1="71" x2="156" y2="75" stroke="#FF2A5F" stroke-width="2" />
+                  <line x1="156" y1="71" x2="152" y2="75" stroke="#FF2A5F" stroke-width="2" />
+                </g>
+                <!-- 7: Right Eye -->
+                <g id="p7" class="figure-part eye">
+                  <line x1="164" y1="71" x2="168" y2="75" stroke="#FF2A5F" stroke-width="2" />
+                  <line x1="168" y1="71" x2="164" y2="75" stroke="#FF2A5F" stroke-width="2" />
+                </g>
+                <!-- 8: Mouth -->
+                <path id="p8" d="M153 85 Q160 80 167 85" class="figure-part mouth" filter="url(#neonGlow)" />
+              </svg>
+            </div>
+
+            <!-- Progress Bar for Attempts -->
+            <div class="progress-track" aria-label="Mistakes progress">
+              <div class="progress-fill" id="progress-bar"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Play Area -->
+          <div class="game-interactive-pane">
+            <!-- Word Tiles Container -->
+            <div id="rozw" class="word-board" aria-live="polite"></div>
+
+            <!-- Virtual Keyboard -->
+            <div id="klawiatura" class="keyboard-grid" role="group" aria-label="Keyboard"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
