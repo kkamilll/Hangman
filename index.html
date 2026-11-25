@@ -3,6 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Play Hangman online — create a secret word with a category and send a challenge link to your friends!" />
+    <meta property="og:title" content="⚡ Hangman — Guess the Secret Word" />
+    <meta property="og:description" content="Someone challenged you to a game of Hangman! Can you guess the secret word?" />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>"
+    />
     <title>Hangman</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,27 +39,70 @@
         </div>
 
         <div class="input-section">
-          <div class="input-wrapper">
-            <input
-              type="text"
-              id="haslo-input"
-              placeholder="Enter secret word..."
-              maxlength="32"
-              autocomplete="off"
-              spellcheck="false"
-              aria-label="Secret word to guess"
-              autofocus
-            />
-            <span class="char-counter" id="char-counter">0/32</span>
+          <div class="field-group">
+            <label class="field-label" for="kategoria-input">CATEGORY <span class="optional-tag">(optional)</span></label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="kategoria-input"
+                class="modal-input"
+                placeholder="e.g. Movies, Animals, Countries..."
+                maxlength="32"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Category (optional)"
+                autofocus
+              />
+              <span class="char-counter" id="cat-counter">0/32</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="haslo-input">SECRET WORD</label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="haslo-input"
+                class="modal-input"
+                placeholder="Enter secret word..."
+                maxlength="32"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Secret word to guess"
+              />
+              <span class="char-counter" id="char-counter">0/32</span>
+            </div>
           </div>
         </div>
 
-        <button id="btn-start" class="btn-start" onclick="startGame()">
-          <span>PLAY</span>
-          <svg class="btn-arrow" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-          </svg>
-        </button>
+        <div class="modal-actions">
+          <button id="btn-share" class="btn-start" type="button" onclick="createShareLink()">
+            <span>CREATE ONLINE LINK</span>
+            <svg class="btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" />
+            </svg>
+          </button>
+
+          <button id="btn-start" class="btn-secondary" type="button" onclick="startGame()">
+            <span>PLAY ON THIS DEVICE</span>
+          </button>
+        </div>
+
+        <div id="share-result" class="share-result hidden" aria-live="polite">
+          <p id="share-feedback" class="share-feedback">Link copied! Send it to a friend:</p>
+          <div class="share-link-row">
+            <input
+              type="text"
+              id="share-link-input"
+              class="share-link-input"
+              readonly
+              aria-label="Shareable game link"
+            />
+            <button id="btn-copy-link" class="btn-copy" type="button" onclick="copyShareLink()">
+              COPY
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -178,6 +230,12 @@
 
           <!-- Interactive Play Area -->
           <div class="game-interactive-pane">
+            <!-- Category Badge -->
+            <div id="category-badge" class="category-badge hidden">
+              <span class="category-label">CATEGORY</span>
+              <span id="category-value" class="category-value"></span>
+            </div>
+
             <!-- Word Tiles Container -->
             <div id="rozw" class="word-board" aria-live="polite"></div>
 

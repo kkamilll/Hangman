@@ -4,14 +4,17 @@
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const MAX_MISTAKES = 9;
+const SHARE_XOR_KEY = "H4NGM4N_CYB3R";
 
 // Game State
 let secretWord = "";
+let secretCategory = "";
 let hiddenWord = [];
 let mistakes = 0;
 let gameInProgress = false;
 let hintUsed = false;
 let soundEnabled = true;
+let isSharedGame = false;
 
 // ──────────────────────────────────────────────────────────
 //  Web Audio API – Procedural Sound Synthesizer
@@ -161,20 +164,224 @@ function loadSoundPreference() {
 }
 
 // ──────────────────────────────────────────────────────────
+//  Online Link Encoding / Decoding (URL-Safe Obfuscated)
+// ──────────────────────────────────────────────────────────
+function xorBytes(bytes) {
+  const keyBytes = new TextEncoder().encode(SHARE_XOR_KEY);
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) {
+    out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+  }
+  return out;
+}
+
+function encodeGameData(word, category) {
+  const payload = JSON.stringify({ w: word, c: category || "" });
+  const rawBytes = new TextEncoder().encode(payload);
+  const xored = xorBytes(rawBytes);
+  let binary = "";
+  xored.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeGameData(token) {
+  try {
+    if (!token || typeof token !== "string" || token.length > 512) return null;
+    let base64 = token.replace(/-/g, "+").replace(/_/g, "/");
+    while (base64.length % 4 !== 0) base64 += "=";
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const rawBytes = xorBytes(bytes);
+    const json = new TextDecoder().decode(rawBytes);
+    const data = JSON.parse(json);
+
+    if (!data || typeof data.w !== "string") return null;
+    const word = data.w.trim().replace(/\s+/g, " ").toUpperCase().slice(0, 32);
+    const letterCount = (word.match(/[A-Z]/g) || []).length;
+    if (letterCount < 2) return null;
+
+    const category =
+      typeof data.c === "string"
+        ? data.c.trim().replace(/\s+/g, " ").slice(0, 32)
+        : "";
+
+    return { word, category };
+  } catch (e) {
+    return null;
+  }
+}
+
+function getSharedGameFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  let token = params.get("g");
+  if (!token && window.location.hash.startsWith("#g=")) {
+    token = decodeURIComponent(window.location.hash.slice(3));
+  }
+  if (!token) return null;
+  return decodeGameData(token);
+}
+
+function clearGameURL() {
+  try {
+    if (window.location.search || window.location.hash) {
+      const cleanUrl = window.location.pathname;
+      window.history.replaceState({}, "", cleanUrl);
+    }
+  } catch (e) {
+    // Ignore history API restrictions on file:// URLs
+  }
+}
+
+// ──────────────────────────────────────────────────────────
 //  Modal Setup
 // ──────────────────────────────────────────────────────────
+function hideShareResult() {
+  const shareBox = document.getElementById("share-result");
+  if (shareBox) shareBox.classList.add("hidden");
+}
+
 function initModal() {
-  const input = document.getElementById("haslo-input");
-  const counter = document.getElementById("char-counter");
-  if (input && counter) {
-    input.value = "";
-    input.oninput = () => {
-      counter.textContent = `${input.value.length}/32`;
+  const catInput = document.getElementById("kategoria-input");
+  const catCounter = document.getElementById("cat-counter");
+  const wordInput = document.getElementById("haslo-input");
+  const wordCounter = document.getElementById("char-counter");
+
+  if (catInput && catCounter) {
+    catInput.value = "";
+    catCounter.textContent = "0/32";
+    catInput.oninput = () => {
+      catCounter.textContent = `${catInput.value.length}/32`;
+      hideShareResult();
     };
-    input.onkeydown = (e) => {
-      if (e.key === "Enter") startGame();
+    catInput.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (wordInput) wordInput.focus();
+      }
     };
-    setTimeout(() => input.focus(), 100);
+  }
+
+  if (wordInput && wordCounter) {
+    wordInput.value = "";
+    wordCounter.textContent = "0/32";
+    wordInput.oninput = () => {
+      wordCounter.textContent = `${wordInput.value.length}/32`;
+      hideShareResult();
+    };
+    wordInput.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startGame();
+      }
+    };
+  }
+
+  hideShareResult();
+  if (catInput) {
+    setTimeout(() => catInput.focus(), 100);
+  }
+}
+
+function validateGameInputs() {
+  const catInput = document.getElementById("kategoria-input");
+  const wordInput = document.getElementById("haslo-input");
+
+  const category = catInput
+    ? catInput.value.trim().replace(/\s+/g, " ").slice(0, 32)
+    : "";
+  const word = wordInput
+    ? wordInput.value.trim().replace(/\s+/g, " ").toUpperCase().slice(0, 32)
+    : "";
+
+  const letterCount = (word.match(/[A-Z]/g) || []).length;
+  if (!word || letterCount < 2) {
+    pulseError(wordInput);
+    playSound("wrong");
+    if (wordInput) wordInput.focus();
+    return null;
+  }
+
+  return { word, category };
+}
+
+// ──────────────────────────────────────────────────────────
+//  Online Share Link Generator
+// ──────────────────────────────────────────────────────────
+function createShareLink() {
+  getAudioContext();
+  const validated = validateGameInputs();
+  if (!validated) return;
+
+  const token = encodeGameData(validated.word, validated.category);
+  const baseUrl = window.location.href.split("?")[0].split("#")[0];
+  const shareUrl = `${baseUrl}?g=${token}`;
+
+  const shareBox = document.getElementById("share-result");
+  const shareInput = document.getElementById("share-link-input");
+  const feedback = document.getElementById("share-feedback");
+
+  if (shareInput) shareInput.value = shareUrl;
+  if (shareBox) shareBox.classList.remove("hidden");
+
+  playSound("correct");
+  copyTextToClipboard(shareUrl).then((copied) => {
+    if (feedback) {
+      feedback.textContent = copied
+        ? "Link copied! Send it to a friend:"
+        : "Your challenge link is ready:";
+    }
+  });
+}
+
+function copyShareLink() {
+  getAudioContext();
+  const shareInput = document.getElementById("share-link-input");
+  const btnCopy = document.getElementById("btn-copy-link");
+  const feedback = document.getElementById("share-feedback");
+  if (!shareInput || !shareInput.value) return;
+
+  playSound("click");
+  copyTextToClipboard(shareInput.value).then((copied) => {
+    if (copied && btnCopy) {
+      btnCopy.textContent = "COPIED ✓";
+      if (feedback) feedback.textContent = "Link copied! Send it to a friend:";
+      setTimeout(() => {
+        btnCopy.textContent = "COPY";
+      }, 1800);
+    } else {
+      shareInput.select();
+    }
+  });
+}
+
+async function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {
+    // Fallback below
+  }
+
+  try {
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    temp.setAttribute("readonly", "");
+    temp.style.position = "fixed";
+    temp.style.opacity = "0";
+    document.body.appendChild(temp);
+    temp.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(temp);
+    return ok;
+  } catch (e) {
+    return false;
   }
 }
 
@@ -183,17 +390,13 @@ function initModal() {
 // ──────────────────────────────────────────────────────────
 function startGame() {
   getAudioContext();
-  const input = document.getElementById("haslo-input");
-  const val = input.value.trim().toUpperCase();
+  const validated = validateGameInputs();
+  if (!validated) return;
 
-  const letterCount = (val.match(/[A-Z]/gi) || []).length;
-  if (!val || letterCount < 2) {
-    pulseError(input);
-    playSound("wrong");
-    return;
-  }
-
-  secretWord = val;
+  secretWord = validated.word;
+  secretCategory = validated.category;
+  isSharedGame = false;
+  clearGameURL();
   playSound("click");
 
   document.getElementById("modal-overlay").style.display = "none";
@@ -233,10 +436,25 @@ function initGame() {
     return c;
   });
 
+  updateCategoryUI();
   updateMistakesUI();
   updateHintButton();
   renderWord(false);
   renderKeyboard();
+}
+
+function updateCategoryUI() {
+  const badge = document.getElementById("category-badge");
+  const valueEl = document.getElementById("category-value");
+  if (!badge || !valueEl) return;
+
+  if (secretCategory) {
+    valueEl.textContent = secretCategory;
+    badge.classList.remove("hidden");
+  } else {
+    valueEl.textContent = "";
+    badge.classList.add("hidden");
+  }
 }
 
 // ──────────────────────────────────────────────────────────
@@ -455,17 +673,39 @@ function endGame(victory) {
     revealFullWordOnLoss();
   }
 
-  klaw.innerHTML = `
-    <div class="wynik-card ${victory ? 'win' : 'lose'}">
-      <div class="wynik-emoji">${emoji}</div>
-      <div class="wynik-msg" style="color: ${color}">${msg}</div>
-      <div class="wynik-haslo">${secretWord}</div>
-      <div class="wynik-actions">
-        <button class="btn-action primary" onclick="resetGame()">
-          PLAY AGAIN
-        </button>
-      </div>
-    </div>`;
+  klaw.innerHTML = "";
+
+  const card = document.createElement("div");
+  card.className = `wynik-card ${victory ? "win" : "lose"}`;
+
+  const emojiEl = document.createElement("div");
+  emojiEl.className = "wynik-emoji";
+  emojiEl.textContent = emoji;
+
+  const msgEl = document.createElement("div");
+  msgEl.className = "wynik-msg";
+  msgEl.style.color = color;
+  msgEl.textContent = msg;
+
+  const wordEl = document.createElement("div");
+  wordEl.className = "wynik-haslo";
+  wordEl.textContent = secretWord;
+
+  const actionsEl = document.createElement("div");
+  actionsEl.className = "wynik-actions";
+
+  const playAgainBtn = document.createElement("button");
+  playAgainBtn.type = "button";
+  playAgainBtn.className = "btn-action primary";
+  playAgainBtn.textContent = isSharedGame ? "CREATE YOUR OWN" : "PLAY AGAIN";
+  playAgainBtn.onclick = resetGame;
+
+  actionsEl.appendChild(playAgainBtn);
+  card.appendChild(emojiEl);
+  card.appendChild(msgEl);
+  card.appendChild(wordEl);
+  card.appendChild(actionsEl);
+  klaw.appendChild(card);
 }
 
 function revealFullWordOnLoss() {
@@ -474,12 +714,12 @@ function revealFullWordOnLoss() {
 
   const boxes = container.querySelectorAll(".letter-box");
   let charIdx = 0;
-  const chars = Array.from(secretWord.replace(/\s+/g, ""));
+  const letterChars = Array.from(secretWord).filter((c) => ALPHABET.includes(c));
 
   boxes.forEach((box) => {
     if (!box.classList.contains("symbol")) {
       if (!box.classList.contains("revealed")) {
-        box.textContent = chars[charIdx] || "";
+        box.textContent = letterChars[charIdx] || "";
         box.classList.add("revealed", "missed");
       }
       charIdx++;
@@ -493,17 +733,14 @@ function revealFullWordOnLoss() {
 function resetGame() {
   playSound("click");
   stopConfetti();
+  isSharedGame = false;
+  clearGameURL();
 
   document.getElementById("game").classList.add("hidden");
   const modal = document.getElementById("modal-overlay");
   modal.style.display = "flex";
 
-  const input = document.getElementById("haslo-input");
-  if (input) {
-    input.value = "";
-    document.getElementById("char-counter").textContent = "0/32";
-    setTimeout(() => input.focus(), 100);
-  }
+  initModal();
 }
 
 // ──────────────────────────────────────────────────────────
@@ -620,4 +857,16 @@ window.addEventListener("resize", () => {
 window.addEventListener("DOMContentLoaded", () => {
   loadSoundPreference();
   initModal();
+
+  const shared = getSharedGameFromURL();
+  if (shared) {
+    secretWord = shared.word;
+    secretCategory = shared.category;
+    isSharedGame = true;
+    document.getElementById("modal-overlay").style.display = "none";
+    document.getElementById("game").classList.remove("hidden");
+    initGame();
+  } else if (window.location.search.includes("g=") || window.location.hash.includes("g=")) {
+    clearGameURL();
+  }
 });
