@@ -4,15 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="description" content="Play Hangman online — create a secret word with a category and send a challenge link to your friends!" />
-    <meta property="og:title" content="⚡ Hangman — Guess the Secret Word" />
-    <meta property="og:description" content="Someone challenged you to a game of Hangman! Can you guess the secret word?" />
+    <meta
+      name="description"
+      content="Play Hangman online 1v1 with a friend — create a room, set categories and secret words, track live scores, and swap turns!"
+    />
+    <meta property="og:title" content="⚡ Hangman — Online 2-Player" />
+    <meta
+      property="og:description"
+      content="Join a room and play Hangman 1v1 in real time with custom categories, live score tracking, and instant rematches!"
+    />
     <meta property="og:type" content="website" />
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>"
     />
-    <title>Hangman</title>
+    <title>Hangman — Online 2P</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -30,83 +36,177 @@
     <div class="ambient-glow glow-1"></div>
     <div class="ambient-glow glow-2"></div>
 
-    <!-- Modal: Custom Word Input -->
-    <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
-      <div class="modal-card">
+    <!-- ===== START / LOBBY MODAL ===== -->
+    <div id="lobby-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal-card lobby-card">
         <div class="modal-header">
           <div class="app-icon">⚡</div>
           <h1 id="modal-title">HANGMAN</h1>
+          <p class="modal-subtitle">1v1 Online &amp; Local Word Duel</p>
         </div>
 
-        <div class="input-section">
-          <div class="field-group">
-            <label class="field-label" for="kategoria-input">CATEGORY <span class="optional-tag">(optional)</span></label>
-            <div class="input-wrapper">
-              <input
-                type="text"
-                id="kategoria-input"
-                class="modal-input"
-                placeholder="e.g. Movies, Animals, Countries..."
-                maxlength="32"
-                autocomplete="off"
-                spellcheck="false"
-                aria-label="Category (optional)"
-                autofocus
-              />
-              <span class="char-counter" id="cat-counter">0/32</span>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="haslo-input">SECRET WORD</label>
-            <div class="input-wrapper">
-              <input
-                type="text"
-                id="haslo-input"
-                class="modal-input"
-                placeholder="Enter secret word..."
-                maxlength="32"
-                autocomplete="off"
-                spellcheck="false"
-                aria-label="Secret word to guess"
-              />
-              <span class="char-counter" id="char-counter">0/32</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-actions">
-          <button id="btn-share" class="btn-start" type="button" onclick="createShareLink()">
-            <span>CREATE ONLINE LINK</span>
-            <svg class="btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" />
-            </svg>
+        <!-- Mode Switcher -->
+        <div class="mode-tabs" role="tablist">
+          <button
+            id="mode-online-btn"
+            class="mode-tab active"
+            type="button"
+            onclick="selectMode('online')"
+          >
+            🌐 Online 2P
           </button>
-
-          <button id="btn-start" class="btn-secondary" type="button" onclick="startGame()">
-            <span>PLAY ON THIS DEVICE</span>
+          <button
+            id="mode-local-btn"
+            class="mode-tab"
+            type="button"
+            onclick="selectMode('local')"
+          >
+            👥 Local 2P
           </button>
         </div>
 
-        <div id="share-result" class="share-result hidden" aria-live="polite">
-          <p id="share-feedback" class="share-feedback">Link copied! Send it to a friend:</p>
-          <div class="share-link-row">
+        <!-- ONLINE 2P PANEL -->
+        <div id="panel-online" class="mode-panel">
+          <div class="field-group">
+            <label class="field-label" for="online-name-input">YOUR NAME</label>
             <input
               type="text"
-              id="share-link-input"
-              class="share-link-input"
-              readonly
-              aria-label="Shareable game link"
+              id="online-name-input"
+              class="modal-input"
+              placeholder="Player"
+              maxlength="16"
+              autocomplete="off"
+              spellcheck="false"
             />
-            <button id="btn-copy-link" class="btn-copy" type="button" onclick="copyShareLink()">
-              COPY
+          </div>
+
+          <div id="online-subtabs" class="sub-tabs">
+            <button
+              id="tab-create"
+              class="sub-tab active"
+              type="button"
+              onclick="selectOnlineTab('create')"
+            >
+              Create Room
+            </button>
+            <button
+              id="tab-join"
+              class="sub-tab"
+              type="button"
+              onclick="selectOnlineTab('join')"
+            >
+              Join Room
             </button>
           </div>
+
+          <!-- Create Room View -->
+          <div id="online-create-view" class="online-view">
+            <button
+              id="btn-create-room"
+              class="btn-start"
+              type="button"
+              onclick="createOnlineRoom()"
+            >
+              <span>CREATE ROOM</span>
+            </button>
+
+            <div id="room-waiting-box" class="room-waiting-box hidden">
+              <div class="room-code-label">ROOM CODE</div>
+              <div class="room-code-row">
+                <span id="room-code-display" class="room-code-value">-----</span>
+                <button class="btn-mini" type="button" onclick="copyRoomCode()">COPY</button>
+              </div>
+              <button
+                id="btn-copy-invite"
+                class="btn-secondary compact-btn"
+                type="button"
+                onclick="copyInviteLink()"
+              >
+                🔗 COPY INVITE LINK
+              </button>
+              <div class="waiting-indicator">
+                <span class="pulse-dot"></span>
+                <span>Waiting for friend to join...</span>
+              </div>
+              <button class="btn-text-danger" type="button" onclick="cancelOnlineLobby()">
+                Cancel Room
+              </button>
+            </div>
+          </div>
+
+          <!-- Join Room View -->
+          <div id="online-join-view" class="online-view hidden">
+            <div class="field-group">
+              <label class="field-label" for="join-code-input">ROOM CODE</label>
+              <input
+                type="text"
+                id="join-code-input"
+                class="modal-input code-input"
+                placeholder="e.g. A7K2P"
+                maxlength="5"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <button
+              id="btn-join-room"
+              class="btn-start"
+              type="button"
+              onclick="joinOnlineRoom()"
+            >
+              <span>JOIN ROOM</span>
+            </button>
+          </div>
+
+          <div id="online-status" class="online-status hidden" aria-live="polite"></div>
+        </div>
+
+        <!-- LOCAL 2P PANEL -->
+        <div id="panel-local" class="mode-panel hidden">
+          <div class="field-group">
+            <label class="field-label" for="local-p1-input">PLAYER 1</label>
+            <input
+              type="text"
+              id="local-p1-input"
+              class="modal-input"
+              placeholder="Player 1"
+              maxlength="16"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="local-p2-input">PLAYER 2</label>
+            <input
+              type="text"
+              id="local-p2-input"
+              class="modal-input"
+              placeholder="Player 2"
+              maxlength="16"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <button
+            id="btn-start-local"
+            class="btn-start"
+            type="button"
+            onclick="startLocalMatch()"
+          >
+            <span>START MATCH</span>
+            <svg class="btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Main Game Board -->
+    <!-- ===== MAIN GAME BOARD ===== -->
     <main id="game" class="game hidden">
       <div class="game-container">
         <!-- Top Controls Bar -->
@@ -114,6 +214,7 @@
           <div class="brand">
             <span class="brand-badge">⚡</span>
             <span class="brand-title">HANGMAN</span>
+            <span id="online-room-pill" class="room-pill hidden"></span>
           </div>
 
           <div class="actions">
@@ -121,6 +222,7 @@
             <button
               id="btn-sound"
               class="pill-btn"
+              type="button"
               onclick="toggleSound()"
               aria-label="Sound"
               title="Sound"
@@ -132,9 +234,10 @@
             <button
               id="btn-hint"
               class="pill-btn hint-pill"
+              type="button"
               onclick="useHint()"
               aria-label="Hint"
-              title="Hint"
+              title="Hint (1 per round)"
             >
               <span>💡</span>
               <span class="hint-count">1</span>
@@ -147,21 +250,137 @@
               <span class="mistake-max">/9</span>
             </div>
 
-            <!-- New Word / Reset Button -->
+            <!-- Reset Score / Match -->
+            <button
+              class="pill-btn restart-btn"
+              id="btn-restart"
+              type="button"
+              onclick="promptRestartMatch()"
+              aria-label="Reset Match"
+              title="Reset score &amp; match"
+            >
+              <span>🔄</span>
+            </button>
+
+            <!-- Exit to Menu -->
             <button
               class="pill-btn menu-btn"
-              id="btn-reset"
-              onclick="resetGame()"
-              aria-label="New Word"
-              title="New Word"
+              id="btn-exit"
+              type="button"
+              onclick="promptExitGame()"
+              aria-label="Exit to Menu"
+              title="Exit to menu"
             >
               <span>✕</span>
             </button>
           </div>
         </header>
 
-        <!-- Main Content Area with Split Panes -->
-        <div class="game-content-layout">
+        <!-- Disconnect Banner (Online) -->
+        <div id="disconnect-banner" class="disconnect-banner hidden" role="alert">
+          <span>⚠️ Opponent disconnected from the room.</span>
+          <button type="button" class="btn-mini" onclick="exitToLobby()">EXIT</button>
+        </div>
+
+        <!-- Scoreboard Bar -->
+        <section class="scoreboard" aria-label="Scoreboard">
+          <div id="score-p0" class="score-player">
+            <span id="name-p0" class="score-name">Player 1</span>
+            <span id="role-p0" class="score-role"></span>
+            <span id="pts-p0" class="score-pts">0</span>
+          </div>
+
+          <div class="score-center">
+            <span id="round-badge" class="round-badge">ROUND 1</span>
+            <span id="turn-banner" class="turn-banner"></span>
+          </div>
+
+          <div id="score-p1" class="score-player right">
+            <span id="pts-p1" class="score-pts">0</span>
+            <span id="role-p1" class="score-role"></span>
+            <span id="name-p1" class="score-name">Player 2</span>
+          </div>
+        </section>
+
+        <!-- PHASE 1A: SET WORD PANEL (Setter sees this) -->
+        <section id="phase-set-word" class="phase-panel hidden">
+          <div class="phase-card">
+            <h2 id="setter-heading" class="phase-title">SET THE SECRET WORD</h2>
+            <p id="setter-subtext" class="phase-subtext">
+              Your opponent will try to guess it!
+            </p>
+
+            <div class="input-section">
+              <div class="field-group">
+                <label class="field-label" for="kategoria-input">
+                  CATEGORY <span class="optional-tag">(optional)</span>
+                </label>
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    id="kategoria-input"
+                    class="modal-input"
+                    placeholder="e.g. Movies, Animals, Countries..."
+                    maxlength="32"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <span class="char-counter" id="cat-counter">0/32</span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="haslo-input">SECRET WORD</label>
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    id="haslo-input"
+                    class="modal-input"
+                    placeholder="Enter secret word (A–Z)..."
+                    maxlength="32"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <span class="char-counter" id="char-counter">0/32</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="btn-send-word"
+              class="btn-start"
+              type="button"
+              onclick="submitSecretWord()"
+            >
+              <span>START ROUND</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- PHASE 1B: WAITING FOR SETTER (Online Guesser sees this) -->
+        <section id="phase-waiting-word" class="phase-panel hidden">
+          <div class="phase-card waiting-card">
+            <div class="waiting-icon">✏️</div>
+            <h2 id="waiting-heading" class="phase-title">WAITING FOR WORD...</h2>
+            <p id="waiting-subtext" class="phase-subtext">
+              Opponent is choosing a category and secret word.
+            </p>
+            <div class="waiting-indicator centered">
+              <span class="pulse-dot"></span>
+              <span>Get ready to guess!</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHASE 2: ACTIVE GAME BOARD -->
+        <div id="phase-playing" class="game-content-layout hidden">
           <!-- Visual / Status Area -->
           <div class="game-visual-pane">
             <div id="hint-status" class="hint-toast"></div>
@@ -185,7 +404,7 @@
                   </filter>
                 </defs>
 
-                <!-- Scaffold (Laser Cyan Grid style) -->
+                <!-- Scaffold -->
                 <g class="scaffold">
                   <line x1="30" y1="205" x2="110" y2="205" />
                   <line x1="60" y1="205" x2="60" y2="25" />
@@ -194,30 +413,21 @@
                   <line x1="160" y1="25" x2="160" y2="55" class="rope" />
                 </g>
 
-                <!-- Figure Parts (0-8) (Neon Crimson) -->
-                <!-- 0: Head -->
+                <!-- Figure Parts (0-8) -->
                 <circle id="p0" cx="160" cy="76" r="18" class="figure-part" filter="url(#neonGlow)" />
-                <!-- 1: Torso -->
                 <line id="p1" x1="160" y1="94" x2="160" y2="145" class="figure-part" filter="url(#neonGlow)" />
-                <!-- 2: Left Arm -->
                 <line id="p2" x1="160" y1="106" x2="134" y2="130" class="figure-part" filter="url(#neonGlow)" />
-                <!-- 3: Right Arm -->
                 <line id="p3" x1="160" y1="106" x2="186" y2="130" class="figure-part" filter="url(#neonGlow)" />
-                <!-- 4: Left Leg -->
                 <line id="p4" x1="160" y1="145" x2="136" y2="182" class="figure-part" filter="url(#neonGlow)" />
-                <!-- 5: Right Leg -->
                 <line id="p5" x1="160" y1="145" x2="184" y2="182" class="figure-part" filter="url(#neonGlow)" />
-                <!-- 6: Left Eye -->
                 <g id="p6" class="figure-part eye">
                   <line x1="152" y1="71" x2="156" y2="75" stroke="#FF2A5F" stroke-width="2" />
                   <line x1="156" y1="71" x2="152" y2="75" stroke="#FF2A5F" stroke-width="2" />
                 </g>
-                <!-- 7: Right Eye -->
                 <g id="p7" class="figure-part eye">
                   <line x1="164" y1="71" x2="168" y2="75" stroke="#FF2A5F" stroke-width="2" />
                   <line x1="168" y1="71" x2="164" y2="75" stroke="#FF2A5F" stroke-width="2" />
                 </g>
-                <!-- 8: Mouth -->
                 <path id="p8" d="M153 85 Q160 80 167 85" class="figure-part mouth" filter="url(#neonGlow)" />
               </svg>
             </div>
@@ -236,16 +446,35 @@
               <span id="category-value" class="category-value"></span>
             </div>
 
+            <!-- Spectate Info (Online Setter sees live status + their secret word) -->
+            <div id="spectate-banner" class="spectate-banner hidden">
+              <span id="spectate-text"></span>
+            </div>
+
             <!-- Word Tiles Container -->
             <div id="rozw" class="word-board" aria-live="polite"></div>
 
-            <!-- Virtual Keyboard -->
+            <!-- Virtual Keyboard / Round Result -->
             <div id="klawiatura" class="keyboard-grid" role="group" aria-label="Keyboard"></div>
           </div>
         </div>
       </div>
     </main>
 
+    <!-- ===== CONFIRM MODAL (RESET / EXIT) ===== -->
+    <div id="confirm-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" onclick="closeConfirmOnBg(event)">
+      <div class="modal-card confirm-card">
+        <div id="confirm-icon" class="confirm-icon">🔄</div>
+        <h2 id="confirm-title" class="phase-title">Reset match?</h2>
+        <p id="confirm-text" class="phase-subtext">Scores will be reset to 0 - 0.</p>
+        <div class="confirm-actions">
+          <button class="btn-secondary" type="button" onclick="closeConfirmModal()">Cancel</button>
+          <button id="confirm-ok-btn" class="btn-start" type="button" onclick="confirmModalAction()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
