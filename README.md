@@ -1,112 +1,95 @@
-<div align="center">
-
 # ⚡ Hangman
 
-**A clean, responsive 2-player digital edition of the classic word game *Hangman***  
-Play **online 1v1 with a friend** or **locally on one device** directly in your browser — zero backend required.
+A 2-player browser version of the classic word game **Hangman**. Play online 1v1 with a friend or locally on one device using plain HTML, CSS, and JavaScript, with no backend required.
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![MQTT](https://img.shields.io/badge/Online-MQTT_over_WSS-660066?style=flat-square)
-![Zero Backend](https://img.shields.io/badge/Backend-None-10b981?style=flat-square)
-
-</div>
-
----
-
-## 🎮 About the Game
-
-**Hangman** is a fast-paced 1v1 browser word duel built with pure HTML, CSS, and Vanilla JavaScript. Players take turns setting an optional **category** and a **secret word** while the other player tries to guess it letter by letter before running out of **9 mistakes**.
-
-✏️ **Setter** · 🔍 **Guesser** · 🏆 **Live Scoreboard**
+Players take turns as the **Setter** and the **Guesser**. The Setter picks an optional category and a secret word, and the Guesser tries to solve it before making **9 mistakes**. Roles swap automatically after every round while scores carry over.
 
 ---
 
 ## 🕹️ Game Modes
 
-- 🌐 **Online 2P (MQTT over WebSockets)** — play 1v1 with a friend across Wi-Fi or 4G/5G on any static host (**Netlify**, **GitHub Pages**, **Vercel**) with no backend server or accounts:
-  - **Create Room** generates a 5-character room code and a direct **Invite Link** (`?room=CODE`) that auto-fills the join screen.
+- **Online 2P (MQTT over WebSockets):** Play 1v1 over Wi-Fi or mobile data on any static host (Netlify, GitHub Pages, Vercel) with no server or accounts.
+  - **Create Room** generates a 5-character room code and an invite link (`?room=CODE`) that fills in the join screen automatically.
   - Uses public WebSocket MQTT brokers (`broker.emqx.io` with automatic failover to `broker.hivemq.com`).
-  - Real-time synced secret words, letter guesses, hints, live spectate view for the setter, automatic setter/guesser role swap between rounds, disconnect detection, and synced **Reset Match** (resets scores to `0–0` for both players).
-- 👥 **Local 2P** — classic pass-and-play on a single device with custom player names and round-by-round score tracking *(works offline)*.
+  - Syncs secret words, letter guesses, hints, live spectating for the setter, role swaps, disconnect alerts, and match resets (`0-0`).
+- **Local 2P:** Pass-and-play on a single device with custom player names and round-by-round scoring. Works offline.
 
 ---
 
-## ✨ Features
+## 📜 Rules
 
-- ⚡ **Neon SVG Gallows & Progress Bar** — 9 progressive glowing SVG figure parts with a real-time mistake counter (`0/9`) and progress bar.
-- 🏷️ **Custom Category & Secret Word** — set any optional category and secret word (`A–Z`, up to 32 characters) with live character counters.
-- 💡 **Smart Hint System** — 1 hint per round that reveals an unguessed letter when the guesser gets stuck.
-- 📊 **Live Scoreboard & Role Swap** — tracks round numbers and scores across rounds while automatically swapping setter and guesser roles.
-- 🎛️ **Quick Top-Bar Controls** — **Sound Mute** (saved in `localStorage`), **Hint** (`💡`), **Mistake Counter** (`💀`), **Reset Match** (`🔄`), and **Exit to Menu** (`✕`).
-- 🔊 **Procedural Web Audio SFX** — synthesized sound effects for clicks, correct letters, wrong guesses, hints, victory fanfare, and defeat (no external audio files).
-- 🎊 **Visual Polish** — cyber dark neon UI, responsive layout for desktop and mobile, and a Canvas confetti celebration on round win.
+### Objective
+Outscore your opponent across rounds by guessing their secret words within **9 mistakes**, or by picking words they cannot solve in time.
 
----
-
-## 📜 Rules & Gameplay
-
-### 🎯 Objective
-Outscore your opponent across rounds by guessing their secret words within **9 mistakes** — or stumping them with clever words of your own.
-
-### 🔄 Round Flow
-1. **Set the Word:** The **Setter** enters an optional **Category** and a **Secret Word** (`A–Z`) and clicks **START ROUND**.
-2. **Guess Letters:** The **Guesser** picks letters using the on-screen keyboard (or physical keyboard).
-   - **Correct letter:** reveals all matching tiles in the word.
-   - **Wrong letter:** adds `+1` mistake and draws the next neon part of the Hangman figure.
-   - **Hint (`💡`):** may be used once per round to reveal a random hidden letter.
+### Round Flow
+1. **Set the Word:** The Setter enters an optional **Category** and a **Secret Word** (`A-Z`, up to 32 characters, at least 2 letters) and starts the round.
+2. **Guess Letters:** The Guesser picks letters using the on-screen keyboard or a physical keyboard:
+   - **Correct letter:** reveals all matching spots in the word.
+   - **Wrong letter:** adds 1 mistake and draws the next part of the gallows figure.
+   - **Hint:** usable once per round to reveal a random hidden letter.
 3. **Round End & Role Swap:**
-   - Guessing the full word before reaching **9 mistakes** awards a point to the **Guesser**.
-   - Reaching **9/9 mistakes** reveals the word and awards a point to the **Setter**.
-   - Roles swap automatically for the next round!
+   - Solving the word before **9 mistakes** gives 1 point to the **Guesser**.
+   - Reaching **9/9 mistakes** reveals the word and gives 1 point to the **Setter**.
+   - Setter and Guesser roles swap for the next round.
 
-### ⌨️ Controls
+---
+
+## ⚙️ Features
+
+- **SVG Gallows:** 9-part neon SVG figure with a mistake counter (`0/9`) and progress bar.
+- **Custom Category & Word:** Optional category field and 32-character word input with live counters.
+- **Hint System:** One hint per round to uncover an unguessed letter.
+- **Scoreboard:** Tracks the current round, active roles, and match score.
+- **Synthesized Audio:** Web Audio API sound effects for clicks, hits, misses, hints, wins, and losses. No external audio files, and mute state is saved in `localStorage`.
+- **Responsive Layout:** Dark neon interface that works on both desktop and mobile, with a confetti effect on round win.
+
+---
+
+## ⌨️ Controls
 
 | Action | Input |
 | :--- | :--- |
-| **Guess Letter** | Click on-screen A–Z keyboard or press `A–Z` on your keyboard |
-| **Use Hint** | Click **💡 Hint** (1 per round) |
-| **Toggle Sound** | Click **🔊 / 🔇** in the top bar |
-| **Reset Score / Exit** | Click **🔄 Reset** or **✕ Exit** in the top bar |
+| Guess letter | Click on-screen `A-Z` keys or press `A-Z` on your keyboard |
+| Use hint | Click **Hint** in the top bar (1 per round) |
+| Toggle sound | Click **Sound** in the top bar |
+| Reset match | Click **Reset** in the top bar (resets scores to `0-0`) |
+| Exit to menu | Click **Exit** (`X`) in the top bar |
 
 ---
 
-## 🚀 Getting Started & Deployment
+## 💻 Setup & Deployment
 
-The project is 100% static HTML, CSS, and Vanilla JavaScript — no build step, package installation, or backend server required.
+Pure static HTML, CSS, and JavaScript. No build step, packages, or backend server needed.
 
-### Play Locally
+### Run Locally
 ```bash
-git clone https://github.com/kkamilll/hangman.git
-cd hangman
+git clone https://github.com/kkamilll/Hangman.git
+cd Hangman
 ```
 1. Open `index.html` in any modern browser.
-2. Select a mode:
-   - **Online 2P**: enter your name, then click **CREATE ROOM** to share a code/link or **JOIN ROOM** with a friend's code *(requires internet access for MQTT over WSS)*.
-   - **Local 2P**: enter player names and click **START MATCH** *(works offline)*.
+2. Pick **Online 2P** (enter your name and create or join a room; requires internet) or **Local 2P** (enter names and start; works offline).
 
-### Deploy (Netlify / GitHub Pages / Vercel)
-Ready for static hosting with `netlify.toml` (including security headers) already configured:
-1. Push the repository to GitHub (or drag-and-drop the folder into [Netlify Drop](https://app.netlify.com/drop)).
-2. Configure your host with **no build command** and publish directory `.` (repository root).
-3. Share the deployed URL — friends can join directly via invite links (`https://your-site.example/?room=CODE`).
+### Deploy
+Includes `netlify.toml` with security headers ready for static hosting:
+1. Push to GitHub or upload the folder to Netlify, GitHub Pages, or Vercel.
+2. Leave the build command empty and set the publish directory to `.`.
+3. Share your site URL or direct room invite links (`https://your-site.example/?room=CODE`).
 
 ---
 
-## 🗂️ Project Structure
+## 📁 Project Structure
 
 ```text
 Hangman/
-├── index.html    # Semantic HTML5 layout, lobby, scoreboard, SVG gallows & modals
-├── style.css     # Dark neon theme, responsive layout & animations
-├── script.js     # Game engine, MQTT WebSocket multiplayer & Web Audio synth
-├── netlify.toml  # Netlify static deploy config & security headers
-└── README.md     # Documentation, rules & deployment guide
+├── index.html    # Layout, lobby, scoreboard, SVG gallows, and modals
+├── style.css     # Dark neon styling, responsive layout, and animations
+├── script.js     # Game logic, MQTT multiplayer, and Web Audio synth
+├── netlify.toml  # Static deploy config and security headers
+└── README.md     # Documentation
 ```
 
 ---
 
-<div align="center">
-  Built as a modern digital edition of the classic word game <strong>Hangman</strong> ⚡
-</div>
+## 📄 License
+
+Licensed under the ISC License. Created by [Kamil](https://github.com/kkamilll).
